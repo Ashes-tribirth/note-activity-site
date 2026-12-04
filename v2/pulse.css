@@ -912,7 +912,25 @@ footer {
         font-size:11px
     }
     .article-table {
-        min-width:810px
+        width:100%;
+        min-width:0;
+        table-layout:fixed
+    }
+    .article-table th:first-child,.article-table td:first-child {
+        width:76%
+    }
+    .article-table th:nth-child(2),.article-table td:nth-child(2) {
+        width:24%
+    }
+    .article-table th:nth-child(n+3),.article-table td:nth-child(n+3) {
+        display:none
+    }
+    .article-table .title-cell {
+        max-width:none;
+        overflow-wrap:anywhere
+    }
+    .article-table .article-open {
+        overflow-wrap:anywhere
     }
     .article-pagination {
         font-size:10px
