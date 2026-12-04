@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f3">
   <meta name="description" content="note活動の実績と変化を、次の記事を考えるための根拠とともに確認する分析ページ。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://sora-note-log.ashestribirth.chatgpt.site; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>note Pulse 2.0</title>
   <link rel="stylesheet" href="./pulse.css">
 </head>
@@ -48,6 +49,7 @@
       <div class="section-head"><div><p class="eyebrow">04 / ARTICLE LIBRARY</p><h2 id="article-title">記事ごとの動き</h2></div><span id="articleCount" class="section-note">—</span></div>
       <div class="article-tools"><label class="search-box">記事を検索<input id="articleSearch" type="search" placeholder="タイトルを入力" autocomplete="off"></label><label>分類<select id="categoryFilter"><option value="">すべて</option></select></label><label>並び順<select id="articleSort"><option value="pv">旧統計ビュー累計</option><option value="recent">最近公開</option><option value="likes">スキ累計</option><option value="comments">コメント累計</option></select></label></div>
       <div class="table-scroll"><table class="article-table"><thead><tr><th scope="col">記事</th><th scope="col">分類</th><th scope="col">公開日</th><th scope="col">旧ビュー累計</th><th scope="col">スキ</th><th scope="col">コメント</th><th scope="col">最新公式データ</th></tr></thead><tbody id="articleRows"><tr><td colspan="7">読み込み中</td></tr></tbody></table></div>
+      <nav id="articlePagination" class="article-pagination" aria-label="記事一覧のページ移動"></nav>
       <p class="footnote">旧ビュー、スキ、コメントは記事ページに表示される累計値です。最新公式データ欄は直近の取得対象日について表示します。対象日や取得対象にない記事を0件とみなしません。</p>
     </section>
 

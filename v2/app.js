@@ -1,10 +1,10 @@
-import { METRIC_LABELS, validateApi, formatNumber, signed, safeDateTime, dateGaps, dashboardDaily, comparePeriods, categoryPerformance, followerDelta, oldArticleDelta, addDays, escapeHtml } from "./analysis.js";
+import { CATEGORIES, METRIC_LABELS, validateApi, formatNumber, signed, safeDateTime, dateGaps, dashboardDaily, comparePeriods, categoryPerformance, followerDelta, oldArticleDelta, addDays, escapeHtml } from "./analysis.js";
 
 const API = "https://sora-note-log.ashestribirth.chatgpt.site/api/data";
 const $ = (selector, root = document) => root.querySelector(selector);
 const esc = escapeHtml;
 const nf = new Intl.NumberFormat("ja-JP");
-const state = { raw: null, daily: [], metric: "impressions", stale: false };
+const state = { raw: null, daily: [], metric: "impressions", stale: false, articlePage: 1 };
 const officialRange = 30;
 
 function safeNoteUrl(value) {
@@ -57,7 +57,8 @@ function renderDecision() {
   const week = comparePeriods(state.daily, latest.date, 7, day => day.totals.pageviews);
   const confidence = week.comparable ? "限定的" : "不足";
   $("#decisionConfidence").textContent = `7日比較の根拠：${confidence}`;
-  $("#decisionLead").innerHTML = lead ? `<strong>${esc(lead.category)}</strong>は、最新の公式集計日（${esc(latest.date)}）に ${lead.recentPV == null ? "PV集計は不完全" : `${nf.format(lead.recentPV)} PV`}、取得された記事 ${lead.recentArticleCount}本分を記録。<span>単日の動きです。期間比較は${week.comparable ? "可能です。" : `記録中です（欠測: ${week.current.missingDates.concat(week.previous.missingDates).join("、")}）。`}</span>` : `最新の公式集計日（${esc(latest.date)}）に分類できるPV記録はありません。`;
+  const leadText = lead?.category === "要確認" ? `「要確認」の記事は最新日に ${lead.recentPV == null ? "PV集計が不完全" : `${nf.format(lead.recentPV)} PV`}、${lead.recentArticleCount}本分の記録があります。分類が済むまで、テーマ別の傾向判断には使いません。` : lead ? `${lead.category}の記事は最新日に ${lead.recentPV == null ? "PV集計が不完全" : `${nf.format(lead.recentPV)} PV`}、${lead.recentArticleCount}本分の記録があります。` : `最新の公式集計日（${latest.date}）に分類できるPV記録はありません。`;
+  $("#decisionLead").innerHTML = `${esc(leadText)}<span>単日の動きです。期間比較は${week.comparable ? "可能です。" : `記録中です（欠測: ${week.current.missingDates.concat(week.previous.missingDates).join("、")}）。`}</span>`;
   $("#categoryTable").innerHTML = `<div class="table-scroll"><table><thead><tr><th>分類</th><th>最新日のPV</th><th>記録記事数</th><th>公開記事数</th></tr></thead><tbody>${items.map(item => `<tr><th scope="row">${esc(item.category)}${item.category === "要確認" ? '<span class="tag pending">分類確認</span>' : ""}</th><td class="num">${formatNumber(item.recentPV)}</td><td class="num">${item.recentArticleCount}本</td><td class="num">${item.articleCount}本</td></tr>`).join("")}</tbody></table></div>`;
   $("#decisionBasis").textContent = `${latest.date}の公式応答は${latest.articleCount}記事分。記事分類は現在の一覧を使用しています。最新日の順位だけでは、分類の継続的な強さや投稿テーマの有効性は判断できません。`;
 }
@@ -99,15 +100,25 @@ function renderTrend() {
 }
 
 function renderArticles() {
+  const categorySelect=$("#categoryFilter"), selectedCategory=categorySelect.value;
+  const categories=[...CATEGORIES,"要確認",...[...new Set(state.raw.articles.map(a=>a.category).filter(Boolean))].filter(c=>!CATEGORIES.includes(c)&&c!=="要確認").sort((a,b)=>a.localeCompare(b,"ja"))];
+  categorySelect.innerHTML='<option value="">すべて</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  if(categories.includes(selectedCategory))categorySelect.value=selectedCategory;
   const q = $("#articleSearch").value.trim().toLocaleLowerCase("ja"), category = $("#categoryFilter").value, sort = $("#articleSort").value;
   const articles = state.raw.articles.filter(a => (!q || a.title.toLocaleLowerCase("ja").includes(q)) && (!category || (a.category || "要確認") === category));
   articles.sort((a,b)=>sort === "recent" ? String(b.publishedAt||"").localeCompare(String(a.publishedAt||"")) : (Number(b[sort]||0)-Number(a[sort]||0)) || String(a.title).localeCompare(String(b.title),"ja"));
   $("#articleCount").textContent = `${articles.length} / ${state.raw.articles.length} 記事`;
+  const pageSize=25, pageCount=Math.max(1,Math.ceil(articles.length/pageSize));
+  state.articlePage=Math.min(state.articlePage,pageCount);
+  const start=(state.articlePage-1)*pageSize, visible=articles.slice(start,start+pageSize);
   const latest = state.daily.at(-1), latestRows = new Map((latest?.rows||[]).map(r=>[r.key,r]));
-  $("#articleRows").innerHTML = articles.map(a=>{
+  $("#articleRows").innerHTML = visible.map(a=>{
     const row=latestRows.get(a.key), official=row ? `${formatNumber(row.impressions)} IMP / ${formatNumber(row.pageviews)} PV` : "取得対象外";
     return `<tr><td class="title-cell"><button class="article-open" type="button" data-key="${esc(a.key)}">${esc(a.title)}</button><a class="external" href="${esc(safeNoteUrl(a.url))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title)}をnoteで開く">↗</a></td><td>${esc(a.category||"要確認")}</td><td>${esc(String(a.publishedAt||"").slice(0,10)||"不明")}</td><td class="num">${formatNumber(a.pv)}</td><td class="num">${formatNumber(a.likes)}</td><td class="num">${formatNumber(a.comments)}</td><td>${official}</td></tr>`;
   }).join("") || '<tr><td colspan="7" class="empty-row">該当する記事はありません。</td></tr>';
+  const end=Math.min(start+pageSize,articles.length);
+  $("#articlePagination").innerHTML=`<span>${articles.length?`${start+1}–${end} / ${articles.length}件`:"0件"}</span><div><button type="button" data-page="prev" ${state.articlePage<=1?"disabled":""}>前へ</button><button type="button" data-page="next" ${state.articlePage>=pageCount?"disabled":""}>次へ</button></div>`;
+  for(const button of $("#articlePagination").querySelectorAll("[data-page]"))button.addEventListener("click",()=>{state.articlePage+=button.dataset.page==="next"?1:-1;renderArticles();$("#articlePagination").scrollIntoView({block:"nearest",behavior:"smooth"});});
   for (const button of $("#articleRows").querySelectorAll("[data-key]")) button.addEventListener("click",()=>showArticle(button.dataset.key));
 }
 
@@ -130,9 +141,9 @@ function renderFollowers() {
 }
 
 function wire() {
-  $("#articleSearch").addEventListener("input",renderArticles);
-  $("#categoryFilter").addEventListener("change",renderArticles);
-  $("#articleSort").addEventListener("change",renderArticles);
+  $("#articleSearch").addEventListener("input",()=>{state.articlePage=1;renderArticles();});
+  $("#categoryFilter").addEventListener("change",()=>{state.articlePage=1;renderArticles();});
+  $("#articleSort").addEventListener("change",()=>{state.articlePage=1;renderArticles();});
   for (const tab of document.querySelectorAll(".metric-tab")) tab.addEventListener("click",()=>{ state.metric=tab.dataset.metric; document.querySelectorAll(".metric-tab").forEach(x=>x.classList.toggle("active",x===tab)); renderTrend(); });
   $("#articleDialog").addEventListener("click",event=>{ if(event.target===$("#articleDialog"))$("#articleDialog").close(); });
   const themeButton=$("#themeToggle");

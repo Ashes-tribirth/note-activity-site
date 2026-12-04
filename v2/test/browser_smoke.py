@@ -57,6 +57,12 @@ async def inspect_view(browser, name, width, height):
     assert await page.get_by_role("button", name="ライト表示").get_attribute("aria-pressed") == "true"
     state["darkMode"] = True
 
+    await page.get_by_role("button", name="次へ").click()
+    assert "26–50" in await page.locator("#articlePagination").inner_text(), "article pagination did not advance"
+    await page.get_by_label("分類").select_option(label="音楽・曲")
+    rows = await page.locator("#articleRows tr").all_inner_texts()
+    assert rows and all("音楽・曲" in row for row in rows), "category filter did not constrain the article list"
+    await page.get_by_label("分類").select_option(label="すべて")
     title = await page.locator("#articleRows .article-open").first.inner_text()
     await page.get_by_label("記事を検索").fill(title)
     assert await page.locator("#articleRows tr").count() >= 1, "article search did not return a matching result"
