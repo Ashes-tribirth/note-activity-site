@@ -26,7 +26,7 @@ async def inspect_view(browser, name, width, height):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     async def provide_api(route):
-        await route.fulfill(status=200, content_type="application/json", body=API_DATA)
+        await route.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=API_DATA)
     await page.route(API_MATCH, provide_api)
     await page.goto("http://127.0.0.1:4173/", wait_until="networkidle", timeout=60000)
     try:
