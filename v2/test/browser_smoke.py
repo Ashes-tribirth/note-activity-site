@@ -1,6 +1,7 @@
 import asyncio
 import json
 import threading
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = Path("artifacts")
 API_MATCH = "**/sora-note-log.ashestribirth.chatgpt.site/api/data*"
+API_URL = "https://sora-note-log.ashestribirth.chatgpt.site/api/data"
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -23,8 +25,15 @@ async def inspect_view(browser, name, width, height):
     page = await browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    async def provide_api(route):
+        await route.fulfill(status=200, content_type="application/json", body=API_DATA)
+    await page.route(API_MATCH, provide_api)
     await page.goto("http://127.0.0.1:4173/", wait_until="networkidle", timeout=60000)
-    await page.locator("#articleRows .article-open").first.wait_for(timeout=45000)
+    try:
+        await page.locator("#articleRows .article-open").first.wait_for(timeout=45000)
+    except Exception as error:
+        health = await page.locator("#health").inner_text()
+        raise AssertionError(f"dashboard did not render: {health}; page errors={errors}") from error
     await page.screenshot(path=str(ARTIFACTS / f"pulse-v2-{name}.png"), full_page=True)
     state = await page.evaluate("""() => ({
       title: document.title,
@@ -42,6 +51,11 @@ async def inspect_view(browser, name, width, height):
     if name == "mobile":
         assert state["width"] == 390
         assert await page.get_by_label("記事を検索").count() == 1
+
+    await page.get_by_role("button", name="ダーク表示").click()
+    assert await page.locator("body[data-theme='dark']").count() == 1, "dark theme did not switch on"
+    assert await page.get_by_role("button", name="ライト表示").get_attribute("aria-pressed") == "true"
+    state["darkMode"] = True
 
     title = await page.locator("#articleRows .article-open").first.inner_text()
     await page.get_by_label("記事を検索").fill(title)
@@ -63,6 +77,11 @@ async def inspect_view(browser, name, width, height):
 
 
 async def main():
+    global API_DATA
+    with urllib.request.urlopen(API_URL, timeout=30) as response:
+        if response.status != 200:
+            raise RuntimeError(f"production API returned HTTP {response.status}")
+        API_DATA = json.dumps(json.load(response), ensure_ascii=False)
     ARTIFACTS.mkdir(exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", 4173), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)

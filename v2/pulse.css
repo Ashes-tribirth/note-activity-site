@@ -15,6 +15,79 @@
     font-synthesis:none;
     text-rendering:optimizeLegibility
 }
+body[data-theme="dark"] {
+    color-scheme:dark;
+    --bg:#131816;
+    --paper:#1c2420;
+    --ink:#edf2ee;
+    --muted:#a3ada7;
+    --line:#35413b;
+    --brand:#aaa3ff;
+    --brand-soft:#302d53;
+    --green:#69c1a5;
+    --amber:#e5bb64;
+    --red:#ee958b;
+    --shadow:0 14px 38px #0003
+}
+body[data-theme="dark"] .topbar,
+body[data-theme="dark"] .health,
+body[data-theme="dark"] .section-block,
+body[data-theme="dark"] .kpi,
+body[data-theme="dark"] .source-link,
+body[data-theme="dark"] .quiet-button,
+body[data-theme="dark"] .metric-tab,
+body[data-theme="dark"] .article-tools input,
+body[data-theme="dark"] .article-tools select,
+body[data-theme="dark"] .article-dialog {
+    color:var(--ink);
+    background:var(--paper)
+}
+body[data-theme="dark"] .health.warning {
+    background:#292519;
+    border-color:#65552d
+}
+body[data-theme="dark"] .health.error {
+    background:#2b1c1a;
+    border-color:#613a35
+}
+body[data-theme="dark"] .decision-lead {
+    color:#d0ccff;
+    background:#292747
+}
+body[data-theme="dark"] .decision-lead strong {
+    color:#d0ccff
+}
+body[data-theme="dark"] .decision-lead span {
+    color:#b9b4ef
+}
+body[data-theme="dark"] .category-wrap thead th,
+body[data-theme="dark"] .article-table thead th {
+    color:#b0bab4;
+    background:#222b27
+}
+body[data-theme="dark"] .period-card {
+    background:#19211d
+}
+body[data-theme="dark"] .period-compare b {
+    color:#c5cec8
+}
+body[data-theme="dark"] .tag {
+    color:#efcc7f;
+    background:#41371f
+}
+body[data-theme="dark"] .article-open {
+    color:#e8eee9
+}
+body[data-theme="dark"] .dialog-close {
+    color:var(--ink);
+    background:var(--paper)
+}
+body[data-theme="dark"] .line-chart text {
+    fill:#a2ada6
+}
+body[data-theme="dark"] .line-chart line {
+    stroke:#36423b
+}
 * {
     box-sizing:border-box
 }
@@ -82,6 +155,16 @@ a {
     display:flex;
     align-items:center;
     gap:18px
+}
+.theme-toggle {
+    border:1px solid var(--line);
+    border-radius:7px;
+    padding:7px 10px;
+    color:var(--muted);
+    background:var(--paper);
+    font:inherit;
+    font-size:11px;
+    cursor:pointer
 }
 .version {
     color:#847bd6;
@@ -816,6 +899,15 @@ footer {
         flex-direction:column
     }
     .footnote {
+        font-size:10px
+    }
+}
+@media(max-width:380px) {
+    .updated {
+        display:none
+    }
+    .theme-toggle {
+        padding:6px 7px;
         font-size:10px
     }
 }

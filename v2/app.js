@@ -135,6 +135,12 @@ function wire() {
   $("#articleSort").addEventListener("change",renderArticles);
   for (const tab of document.querySelectorAll(".metric-tab")) tab.addEventListener("click",()=>{ state.metric=tab.dataset.metric; document.querySelectorAll(".metric-tab").forEach(x=>x.classList.toggle("active",x===tab)); renderTrend(); });
   $("#articleDialog").addEventListener("click",event=>{ if(event.target===$("#articleDialog"))$("#articleDialog").close(); });
+  const themeButton=$("#themeToggle");
+  let savedTheme=null;
+  try{savedTheme=localStorage.getItem("note-pulse-v2-theme");}catch{}
+  const setTheme=dark=>{ document.body.dataset.theme=dark?"dark":"light"; themeButton.setAttribute("aria-pressed",String(dark)); themeButton.textContent=dark?"ライト表示":"ダーク表示"; };
+  setTheme(savedTheme==="dark");
+  themeButton.addEventListener("click",()=>{ const dark=document.body.dataset.theme!=="dark"; setTheme(dark); try{localStorage.setItem("note-pulse-v2-theme",dark?"dark":"light");}catch{} });
 }
 function render(raw, validation, stale = false, cachedAt = null) {
   state.raw=raw; state.daily=dashboardDaily(raw.funnelHistory); state.stale=stale; state.cachedAt=cachedAt;
