@@ -8,6 +8,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOT.parent
 ARTIFACTS = Path("artifacts")
 API_MATCH = "**/sora-note-log.ashestribirth.chatgpt.site/api/data*"
 API_URL = "https://sora-note-log.ashestribirth.chatgpt.site/api/data"
@@ -15,7 +16,7 @@ API_URL = "https://sora-note-log.ashestribirth.chatgpt.site/api/data"
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT), **kwargs)
+        super().__init__(*args, directory=str(REPO_ROOT), **kwargs)
 
     def log_message(self, *_args):
         pass
@@ -29,6 +30,7 @@ async def inspect_view(browser, name, width, height):
         await route.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=API_DATA)
     await page.route(API_MATCH, provide_api)
     await page.goto("http://127.0.0.1:4173/", wait_until="networkidle", timeout=60000)
+    assert page.url.endswith("/v2/"), f"root entry did not route to v2: {page.url}"
     try:
         await page.locator("#articleRows .article-open").first.wait_for(timeout=45000)
     except Exception as error:
@@ -51,6 +53,8 @@ async def inspect_view(browser, name, width, height):
     if name == "mobile":
         assert state["width"] == 390
         assert await page.get_by_label("記事を検索").count() == 1
+        hidden_columns = await page.locator("#articleRows tr:first-child td:nth-child(3)").evaluate("(el) => getComputedStyle(el).display === \"none\"")
+        assert hidden_columns, "mobile article table exposes clipped columns instead of the compact view"
 
     await page.get_by_role("button", name="ダーク表示").click()
     assert await page.locator("body[data-theme='dark']").count() == 1, "dark theme did not switch on"

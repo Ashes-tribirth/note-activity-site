@@ -4,11 +4,15 @@ on:
   pull_request:
     paths:
       - "v2/**"
+      - "index.html"
+      - "404.html"
       - ".github/workflows/pulse-v2-browser.yml"
   push:
     branches: [main, pulse-v2-rebuild]
     paths:
       - "v2/**"
+      - "index.html"
+      - "404.html"
       - ".github/workflows/pulse-v2-browser.yml"
 
 permissions:
