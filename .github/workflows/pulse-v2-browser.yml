@@ -1,0 +1,39 @@
+name: Pulse 2.0 browser verification
+
+on:
+  pull_request:
+    paths:
+      - "v2/**"
+      - ".github/workflows/pulse-v2-browser.yml"
+  push:
+    branches: [main, pulse-v2-rebuild]
+    paths:
+      - "v2/**"
+      - ".github/workflows/pulse-v2-browser.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser test dependency
+        run: python -m pip install -r v2/test/requirements-browser.txt
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Verify live data on desktop and mobile
+        run: python v2/test/browser_smoke.py
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-v2-browser-screenshots
+          path: artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 7

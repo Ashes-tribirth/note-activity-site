@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f3">
+  <meta name="description" content="note活動の実績と変化を、次の記事を考えるための根拠とともに確認する分析ページ。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://sora-note-log.ashestribirth.chatgpt.site; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>note Pulse 2.0</title>
+  <link rel="stylesheet" href="./pulse.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">メインコンテンツへ</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">P</span><span>note <b>Pulse</b><small>CREATOR ANALYTICS</small></span></div>
+    <div class="topbar-right"><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">ダーク表示</button><span class="version">2.0 PREVIEW</span><span id="updatedAt" class="updated">データ確認中</span></div>
+  </header>
+  <main id="main" class="shell">
+    <section class="intro">
+      <div><p class="eyebrow">活動の現在地</p><h1>次の記事を考えるために、<br class="mobile-only">いまの動きを見る。</h1><p class="intro-copy">数値を並べるのではなく、変化と根拠をひとつの画面にまとめました。</p></div>
+      <a class="source-link" href="https://note.com/flux_water" target="_blank" rel="noopener noreferrer">noteプロフィール <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section id="health" class="health" aria-live="polite"><span class="health-dot"></span><div><strong>データを確認しています</strong><p>APIから最新の取得状況を読み込んでいます。</p></div><button id="reload" class="quiet-button" type="button">再読み込み</button></section>
+
+    <section class="section-block" aria-labelledby="now-title">
+      <div class="section-head"><div><p class="eyebrow">01 / CURRENT</p><h2 id="now-title">いまの実績</h2></div><span id="snapshotLabel" class="section-note">—</span></div>
+      <div id="kpis" class="kpi-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <p class="footnote">旧統計の「ビュー」は現行のページビューと別系列です。累計値は参考として独立表示し、公式の新指標には合算していません。</p>
+    </section>
+
+    <section class="section-block decision-section" aria-labelledby="decision-title">
+      <div class="section-head"><div><p class="eyebrow">02 / EDITORIAL SIGNALS</p><h2 id="decision-title">記事の方向を考える材料</h2></div><span id="decisionConfidence" class="confidence">判定中</span></div>
+      <div id="decisionLead" class="decision-lead">直近の公式指標を確認しています。</div>
+      <div id="categoryTable" class="category-wrap"></div>
+      <p id="decisionBasis" class="footnote"></p>
+    </section>
+
+    <section class="section-block" aria-labelledby="trend-title">
+      <div class="section-head"><div><p class="eyebrow">03 / DAILY MOVEMENT</p><h2 id="trend-title">読者に届いた量と読まれた量</h2></div><span id="trendDates" class="section-note">—</span></div>
+      <div class="trend-controls" role="group" aria-label="グラフの指標"><button class="metric-tab active" data-metric="impressions" type="button">インプレッション</button><button class="metric-tab" data-metric="pageviews" type="button">ページビュー</button><button class="metric-tab" data-metric="likes" type="button">スキ</button><button class="metric-tab" data-metric="comments" type="button">コメント</button></div>
+      <div id="trendSummary" class="trend-summary"></div>
+      <div id="trendChart" class="chart-frame"></div>
+      <div class="period-grid" id="periodGrid"></div>
+      <p class="footnote">公式説明では、インプレッションとページビューは集計対象範囲が異なり、足し合わせても旧「ビュー」にはなりません。PVには自分の記事を開いた分、コメントには自分のコメントも含まれます。比率は転換率として扱いません。<a href="https://www.help-note.com/hc/ja/articles/360010324194-%E3%83%80%E3%83%83%E3%82%B7%E3%83%A5%E3%83%9C%E3%83%BC%E3%83%89%E3%81%AE-%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E7%8A%B6%E6%B3%81-%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6" target="_blank" rel="noopener noreferrer">note公式ヘルプ</a></p>
+    </section>
+
+    <section class="section-block" aria-labelledby="article-title">
+      <div class="section-head"><div><p class="eyebrow">04 / ARTICLE LIBRARY</p><h2 id="article-title">記事ごとの動き</h2></div><span id="articleCount" class="section-note">—</span></div>
+      <div class="article-tools"><label class="search-box">記事を検索<input id="articleSearch" type="search" placeholder="タイトルを入力" autocomplete="off"></label><label>分類<select id="categoryFilter"><option value="">すべて</option></select></label><label>並び順<select id="articleSort"><option value="pv">旧統計ビュー累計</option><option value="recent">最近公開</option><option value="likes">スキ累計</option><option value="comments">コメント累計</option></select></label></div>
+      <div class="table-scroll"><table class="article-table"><thead><tr><th scope="col">記事</th><th scope="col">分類</th><th scope="col">公開日</th><th scope="col">旧ビュー累計</th><th scope="col">スキ</th><th scope="col">コメント</th><th scope="col">最新公式データ</th></tr></thead><tbody id="articleRows"><tr><td colspan="7">読み込み中</td></tr></tbody></table></div>
+      <nav id="articlePagination" class="article-pagination" aria-label="記事一覧のページ移動"></nav>
+      <p class="footnote">旧ビュー、スキ、コメントは記事ページに表示される累計値です。最新公式データ欄は直近の取得対象日について表示します。対象日や取得対象にない記事を0件とみなしません。</p>
+    </section>
+
+    <section class="section-block follower-section" aria-labelledby="follower-title">
+      <div class="section-head"><div><p class="eyebrow">05 / AUDIENCE</p><h2 id="follower-title">フォロワーの推移</h2></div><span id="followerNow" class="section-note">—</span></div>
+      <div id="followerChart" class="chart-frame"></div>
+      <p class="footnote">フォロー数の変化と記事の公開・閲覧の関係は、因果関係を示すものではありません。欠測日は線でつないでいません。</p>
+    </section>
+
+    <footer><span>note Pulse 2.0</span><span>取得日時と対象期間を確認しながらご利用ください。</span></footer>
+  </main>
+  <dialog id="articleDialog" class="article-dialog"><form method="dialog"><button class="dialog-close" aria-label="閉じる">×</button></form><div id="articleDetail"></div></dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
