@@ -26,3 +26,9 @@ jobs:
         run: node tests/audit-dashboard.mjs
       - name: Test rendering and error handling
         run: node --test tests/*.test.*
+      - name: Test Pulse 2.0 analysis rules
+        run: npm --prefix v2 test
+      - name: Check Pulse 2.0 JavaScript syntax
+        run: |
+          node --check v2/app.js
+          node --check v2/analysis.js
