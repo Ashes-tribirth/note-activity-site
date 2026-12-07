@@ -1,4 +1,4 @@
-import { CATEGORIES, METRIC_LABELS, validateApi, formatNumber, signed, safeDateTime, dateGaps, dashboardDaily, comparePeriods, categoryPerformance, followerDelta, oldArticleDelta, addDays, escapeHtml } from "./analysis.js";
+import { CATEGORIES, METRIC_LABELS, validateApi, formatNumber, signed, safeDateTime, snapshotFreshness, dateGaps, dashboardDaily, comparePeriods, categoryPerformance, followerDelta, oldArticleDelta, addDays, escapeHtml } from "./analysis.js";
 
 const API = "https://sora-note-log.ashestribirth.chatgpt.site/api/data";
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -20,6 +20,12 @@ function health(validation) {
   const latestFollower = [...state.raw.followers].filter(row => row.date).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
   const followerGaps = latestFollower ? dateGaps(state.raw.followers, addDays(latestFollower.date,-6), latestFollower.date) : [];
   const warnings = [...validation.warnings];
+  for (const [label, time] of [["旧統計", latest?.collectedAt], ["公式指標", officialLatest?.collectedAt]]) {
+    const freshness = snapshotFreshness(time);
+    if (freshness === "old") warnings.push(`${label}の取得から48時間以上経過しています。`);
+    if (freshness === "unknown") warnings.push(`${label}の取得日時を確認できません。`);
+    if (freshness === "future") warnings.push(`${label}の取得日時が現在時刻より未来です。`);
+  }
   if (legacyGaps.length) warnings.push(`旧統計の欠測日 ${legacyGaps.join("、")}`);
   if (funnelGaps.length) warnings.push(`公式指標の欠測日 ${funnelGaps.join("、")}`);
   if (followerGaps.length) warnings.push(`フォロワー履歴の欠測日 ${followerGaps.join("、")}`);
@@ -27,7 +33,7 @@ function health(validation) {
   const title = state.stale ? "APIに接続できないため、前回読み込んだデータを表示中" : status === "good" ? "最新の保存データを読み込みました" : status === "warning" ? "一部のデータに欠測・注意があります" : "データを正しく読み込めませんでした";
   const detail = state.stale ? `保存済みデータ（${safeDateTime(state.cachedAt)}）を表示しています。` : status === "good" ? `旧統計 ${latest.date} / 公式指標 ${officialLatest?.date || "未取得"}` : [...validation.errors, ...warnings].join("　・　");
   box.className = `health ${state.stale ? "warning" : status}`;
-  box.innerHTML = `<span class="health-dot"></span><div><strong>${esc(title)}</strong><p>${esc(detail)}</p><small>旧統計: ${esc(noteTimestamp({ collectedAt: latest?.collectedAt }))} ／ 公式指標: ${esc(noteTimestamp(officialLatest))}</small></div><button id="reload" class="quiet-button" type="button">再読み込み</button>`;
+  box.innerHTML = `<span class="health-dot"></span><div><strong>${esc(title)}</strong><p>${esc(detail)}</p><small>旧統計: ${esc(noteTimestamp({ collectedAt: latest?.collectedAt }))} ／ 公式指標: ${esc(noteTimestamp(officialLatest))}。取得処理の成否は確認できません。</small></div><button id="reload" class="quiet-button" type="button">再読み込み</button>`;
   $("#reload").addEventListener("click", load);
   $("#updatedAt").textContent = `最終更新 ${latest?.date || "—"}`;
   $("#snapshotLabel").textContent = officialLatest ? `${officialLatest.date} 単日データ ／ ${officialLatest.articleCount}記事分を取得` : "公式指標は未取得";

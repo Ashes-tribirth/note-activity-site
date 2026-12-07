@@ -26,6 +26,12 @@ export function safeDateTime(value) {
   if (!value || Number.isNaN(Date.parse(value))) return "取得日時不明";
   return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(value)) + " JST";
 }
+export function snapshotFreshness(value, now = Date.now()) {
+  const timestamp = typeof value === "string" ? Date.parse(value) : NaN;
+  if (!Number.isFinite(timestamp)) return "unknown";
+  if (timestamp > now + 5 * 60 * 1000) return "future";
+  return now - timestamp > 48 * 60 * 60 * 1000 ? "old" : "recent";
+}
 function uniqueRows(rows, key) {
   const seen = new Set(), duplicates = [];
   for (const row of rows) {

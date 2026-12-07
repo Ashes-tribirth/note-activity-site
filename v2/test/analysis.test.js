@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addDays, aggregatePeriod, comparePeriods, dateGaps, dateKey, dashboardDaily, escapeHtml, followerDelta, oldArticleDelta, relativeRatio, validateApi } from "../analysis.js";
+import { addDays, aggregatePeriod, comparePeriods, dateGaps, dateKey, dashboardDaily, escapeHtml, followerDelta, oldArticleDelta, relativeRatio, snapshotFreshness, validateApi } from "../analysis.js";
+
+test("snapshot freshness detects stale, missing and future timestamps", () => {
+  const now = Date.parse("2026-12-07T03:00:00Z");
+  assert.equal(snapshotFreshness("2026-12-05T03:00:00Z", now), "recent");
+  assert.equal(snapshotFreshness("2026-12-05T02:59:59Z", now), "old");
+  assert.equal(snapshotFreshness(null, now), "unknown");
+  assert.equal(snapshotFreshness("invalid", now), "unknown");
+  assert.equal(snapshotFreshness("2026-12-07T03:06:00Z", now), "future");
+});
 
 const day = (date, values = {}) => ({ date, ...values });
 
