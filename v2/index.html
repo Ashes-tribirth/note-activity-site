@@ -17,8 +17,7 @@
   </header>
   <main id="main" class="shell">
     <section class="intro">
-      <div><p class="eyebrow">活動の現在地</p><h1>次の記事を考えるために、<br class="mobile-only">いまの動きを見る。</h1><p class="intro-copy">数値を並べるのではなく、変化と根拠をひとつの画面にまとめました。</p></div>
-      <a class="source-link" href="https://note.com/flux_water" target="_blank" rel="noopener noreferrer">noteプロフィール <span aria-hidden="true">↗</span></a>
+      <div><h1>活動の現在地</h1></div>
     </section>
 
     <section id="health" class="health" aria-live="polite"><span class="health-dot"></span><div><strong>データを確認しています</strong><p>APIから最新の取得状況を読み込んでいます。</p></div><button id="reload" class="quiet-button" type="button">再読み込み</button></section>
@@ -38,7 +37,7 @@
 
     <section class="section-block" aria-labelledby="trend-title">
       <div class="section-head"><div><p class="eyebrow">03 / DAILY MOVEMENT</p><h2 id="trend-title">読者に届いた量と読まれた量</h2></div><span id="trendDates" class="section-note">—</span></div>
-      <div class="trend-controls" role="group" aria-label="グラフの指標"><button class="metric-tab active" data-metric="impressions" type="button">インプレッション</button><button class="metric-tab" data-metric="pageviews" type="button">ページビュー</button><button class="metric-tab" data-metric="likes" type="button">スキ</button><button class="metric-tab" data-metric="comments" type="button">コメント</button></div>
+      <div class="trend-controls" role="group" aria-label="グラフの指標"><button class="metric-tab" data-metric="impressions" type="button">インプレッション</button><button class="metric-tab active" data-metric="pageviews" type="button">ページビュー</button><button class="metric-tab" data-metric="likes" type="button">スキ</button><button class="metric-tab" data-metric="comments" type="button">コメント</button></div>
       <div id="trendSummary" class="trend-summary"></div>
       <div id="trendChart" class="chart-frame"></div>
       <div class="period-grid" id="periodGrid"></div>
@@ -47,7 +46,7 @@
 
     <section class="section-block" aria-labelledby="article-title">
       <div class="section-head"><div><p class="eyebrow">04 / ARTICLE LIBRARY</p><h2 id="article-title">記事ごとの動き</h2></div><span id="articleCount" class="section-note">—</span></div>
-      <div class="article-tools"><label class="search-box">記事を検索<input id="articleSearch" type="search" placeholder="タイトルを入力" autocomplete="off"></label><label>分類<select id="categoryFilter"><option value="">すべて</option></select></label><label>並び順<select id="articleSort"><option value="pv">旧統計ビュー累計</option><option value="recent">最近公開</option><option value="likes">スキ累計</option><option value="comments">コメント累計</option></select></label></div>
+      <div class="article-tools"><label class="search-box">記事を検索<input id="articleSearch" type="search" placeholder="タイトルを入力" autocomplete="off"></label><label>分類<select id="categoryFilter"><option value="">すべて</option></select></label><label>並び順<select id="articleSort"><option value="recent">最近公開</option><option value="pv">旧統計ビュー累計</option><option value="likes">スキ累計</option><option value="comments">コメント累計</option></select></label></div>
       <div class="table-scroll"><table class="article-table"><thead><tr><th scope="col">記事</th><th scope="col">分類</th><th scope="col">公開日</th><th scope="col">旧ビュー累計</th><th scope="col">スキ</th><th scope="col">コメント</th><th scope="col">最新公式データ</th></tr></thead><tbody id="articleRows"><tr><td colspan="7">読み込み中</td></tr></tbody></table></div>
       <nav id="articlePagination" class="article-pagination" aria-label="記事一覧のページ移動"></nav>
       <p class="footnote">旧ビュー、スキ、コメントは記事ページに表示される累計値です。最新公式データ欄は直近の取得対象日について表示します。対象日や取得対象にない記事を0件とみなしません。</p>

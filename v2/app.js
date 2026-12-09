@@ -4,7 +4,7 @@ const API = "https://sora-note-log.ashestribirth.chatgpt.site/api/data";
 const $ = (selector, root = document) => root.querySelector(selector);
 const esc = escapeHtml;
 const nf = new Intl.NumberFormat("ja-JP");
-const state = { raw: null, daily: [], metric: "impressions", stale: false, articlePage: 1 };
+const state = { raw: null, daily: [], metric: "pageviews", stale: false, articlePage: 1 };
 const officialRange = 30;
 
 function safeNoteUrl(value) {
@@ -58,15 +58,16 @@ function renderKpis() {
 function renderDecision() {
   const latest = state.daily.at(-1);
   if (!latest) { $("#decisionLead").textContent = "公式指標の記録がありません。"; return; }
-  const items = categoryPerformance(state.raw, latest.date, 7);
-  const lead = items[0];
   const week = comparePeriods(state.daily, latest.date, 7, day => day.totals.pageviews);
-  const confidence = week.comparable ? "限定的" : "不足";
-  $("#decisionConfidence").textContent = `7日比較の根拠：${confidence}`;
-  const leadText = lead?.category === "要確認" ? `「要確認」の記事は最新日に ${lead.recentPV == null ? "PV集計が不完全" : `${nf.format(lead.recentPV)} PV`}、${lead.recentArticleCount}本分の記録があります。分類が済むまで、テーマ別の傾向判断には使いません。` : lead ? `${lead.category}の記事は最新日に ${lead.recentPV == null ? "PV集計が不完全" : `${nf.format(lead.recentPV)} PV`}、${lead.recentArticleCount}本分の記録があります。` : `最新の公式集計日（${latest.date}）に分類できるPV記録はありません。`;
-  $("#decisionLead").innerHTML = `${esc(leadText)}<span>単日の動きです。期間比較は${week.comparable ? "可能です。" : `記録中です（欠測: ${week.current.missingDates.concat(week.previous.missingDates).join("、")}）。`}</span>`;
-  $("#categoryTable").innerHTML = `<div class="table-scroll"><table><thead><tr><th>分類</th><th>最新日のPV</th><th>記録記事数</th><th>公開記事数</th></tr></thead><tbody>${items.map(item => `<tr><th scope="row">${esc(item.category)}${item.category === "要確認" ? '<span class="tag pending">分類確認</span>' : ""}</th><td class="num">${formatNumber(item.recentPV)}</td><td class="num">${item.recentArticleCount}本</td><td class="num">${item.articleCount}本</td></tr>`).join("")}</tbody></table></div>`;
-  $("#decisionBasis").textContent = `${latest.date}の公式応答は${latest.articleCount}記事分。記事分類は現在の一覧を使用しています。最新日の順位だけでは、分類の継続的な強さや投稿テーマの有効性は判断できません。`;
+  const month = comparePeriods(state.daily, latest.date, 30, day => day.totals.pageviews);
+  const line = (name, result) => result.comparable ? `${name}：前の同じ期間と比べて ${signed(result.delta)} PV` : `${name}：比較に必要な記録が不足しています（直近 ${result.current.presentDays}/${result.current.length}日、前の期間 ${result.previous.presentDays}/${result.previous.length}日）`;
+  const pending = state.raw.articles.filter(a => !a.category || a.category === "要確認").length;
+  $("#decisionConfidence").textContent = week.comparable && month.comparable ? "期間比較あり" : "一部記録中";
+  $("#decisionLead").innerHTML = `${esc(line("直近7日", week))}<span>${esc(line("直近30日", month))}</span>`;
+  const articleMap = new Map(state.raw.articles.map(a => [a.key, a]));
+  const observed = latest.rows.filter(r => Number.isFinite(r.pageviews) && r.pageviews > 0 && articleMap.has(r.key)).sort((a,b)=>b.pageviews-a.pageviews).slice(0,3);
+  $("#categoryTable").innerHTML = observed.length ? `<p><strong>${esc(latest.date)}に読まれた記事</strong>（取得できた記事の単日PV）</p><ol>${observed.map(r => `<li>${esc(articleMap.get(r.key).title)}：${formatNumber(r.pageviews)} PV</li>`).join("")}</ol>` : "最新日の記事別PVは確認できません。";
+  $("#decisionBasis").textContent = `分類未確認 ${pending}記事。単日の記事別PVは継続傾向を示すものではありません。分類別の傾向は、分類と比較可能な期間が揃ってから確認します。`;
 }
 
 function rangeLabel(from, to) { return `${from.slice(5).replace("-", "/")} – ${to.slice(5).replace("-", "/")}`; }
